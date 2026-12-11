@@ -1,0 +1,110 @@
+# susuread-novel
+
+오디오북형 리더 앱 **수수리드(SusuRead)** 에서 골라 받을 샘플 작품을 준비하는 저장소입니다.
+저작권 보호기간이 끝난 한국 근대소설을 위키문헌의 원문에서 가져와, 앱이 읽기 좋게 장으로 나누고 작품 정보(`info.json`)를 붙였습니다.
+
+앱에 처음부터 들어 있는 두 편(「메밀꽃 필 무렵」 · 「운수 좋은 날」)은 앱 저장소에 있고, 여기에는 없습니다.
+
+## 작품
+
+### 단편 — 읽고 교정했습니다
+
+| id | 작품 | 작가 | 발표 | 장 | 본문 | 원문 (위키문헌) |
+|---|---|---|---|---:|---:|---|
+| `bombom` | 봄봄 | 김유정 (1908–1937) | 1935 | 5 | 11,025자 | [판 458652](https://ko.wikisource.org/w/index.php?oldid=458652) |
+| `nalgae` | 날개 | 이상 (1910–1937) | 1936 | 7 | 22,135자 | [판 221326](https://ko.wikisource.org/w/index.php?oldid=221326) |
+| `dongbaek` | 동백꽃 | 김유정 (1908–1937) | 1936 | 4 | 6,808자 | [판 465103](https://ko.wikisource.org/w/index.php?oldid=465103) |
+| `bsagam` | B사감과 러브레터 | 현진건 (1900–1943) | 1925 | 3 | 5,228자 | [판 470248](https://ko.wikisource.org/w/index.php?oldid=470248) |
+
+### 장편 — 읽어서 교정하지 않았습니다
+
+| id | 작품 | 작가 | 발표 | 장 | 본문 | 원문 (위키문헌) |
+|---|---|---|---|---:|---:|---|
+| `taepyeong` | 태평천하 | 채만식 (1902–1950) | 1938 | 15 | 160,846자 | [태평천하](https://ko.wikisource.org/wiki/태평천하) 의 하위 문서 15 |
+| `sangnoksu` | 상록수 | 심훈 (1901–1936) | 1935–1936 | 17 | 244,085자 | [상록수](https://ko.wikisource.org/wiki/상록수) 의 하위 문서 17 |
+| `mujeong` | 무정 | 이광수 (1892–1950) | 1917 | 126 | 319,911자 | [무정](https://ko.wikisource.org/wiki/무정) 의 하위 문서 7 |
+
+본문의 글자 수는 빈칸을 넣어 센 것입니다. 장편의 하위 문서마다 고정한 판 번호와 md5 는 [docs/corrections.md](docs/corrections.md) 에 있습니다.
+
+> **「무정」의 괄호.** 위키문헌 판은 여러 판본을 견준 교정본을 옮긴 것이라, 한자 병기가 아닌 괄호가 200곳 있었습니다 — 바탕 글의 틀린 글자를 바로잡은 말, 바탕 글에서 빠진 글, 다른 판본의 낱말, 외국어의 뜻풀이입니다. 그대로 읽어 주면 같은 말을 두 번 듣게 되므로 **한 곳씩 읽고 가렸습니다**: 177곳은 괄호를 없애고(끼움 99 · 바꿈 55 · 뺌 23), 뜻풀이 19곳과 가리지 못한 3곳은 그대로 두었습니다. 사람의 판단이 들어간 편집입니다 — 낱낱이 [docs/corrections.md](docs/corrections.md) 에 「앞 → 뒤」로 적었고, 기준은 [docs/sources.md](docs/sources.md) 에 있습니다.
+
+## 저장소 구조
+
+```
+works/<id>/        작품 하나 — 장 TXT(`01. 제목.txt` …) · info.json · cover.webp
+docs/sources.md    작품마다 원문의 출처 · 나눈 방식 · 그대로 둔 것 · 알려진 흠 · 권리
+docs/corrections.md  원문에서 고친 곳의 표 (도구가 만든다)
+tools/novel.py     받기 · 만들기 · 표지 줄이기 · 배포 zip
+```
+
+- 장 TXT 는 UTF-8 · BOM 없음 · LF 이고, 문단 사이에 빈 줄이 하나 있습니다. 노래 · 시처럼 줄을 살린 곳은 빈 줄 없이 줄이 이어집니다.
+- 장이 100개를 넘는 작품은 파일 번호가 세 자리입니다(`001. 제1회.txt`).
+- `info.json` 의 키는 `title` · `author` · `genre` · `description` · `cover` 입니다.
+- 받은 위키텍스트(`src/`)와 배포 zip(`dist/`)은 git 에 넣지 않습니다. 위키텍스트는 판 번호와 md5 로 다시 받을 수 있습니다.
+
+## 원문과 편집
+
+### 단편
+
+본문은 위 표의 위키문헌 판에서 왔습니다. 그 판에 한 일은 다음이 전부입니다.
+
+1. 위키문헌의 머리말 · 라이선스 틀과 장면 구분 표시를 뺐습니다.
+2. 줄 끝 공백과 겹친 빈 줄을 정리했습니다.
+3. 옮겨 적으며 생긴 것으로 보이는 흠(낱말 가운데 들어간 빈칸, 붙여 쓴 곳, 두 번 들어간 문장 등)을 고쳤습니다.
+4. 곧은 따옴표(`"` `'`)를 굽은 따옴표(`“ ”` `‘ ’`)로 바꿨습니다.
+
+고친 곳은 하나도 빠짐없이 [docs/corrections.md](docs/corrections.md) 에 「앞 → 뒤」로 적혀 있습니다. 그 표에 없는 글자는 위키문헌 판 그대로입니다.
+옛 어휘 · 방언 · 외래어 표기 · 한자 병기는 원문이라 손대지 않았습니다.
+
+**단편의 장 제목은 원문에 없습니다.** 긴 글을 나누어 듣기 좋게 이 저장소가 붙인 것입니다. 「B사감과 러브레터」는 원문의 장면 구분대로, 나머지는 이야기의 때와 곳이 바뀌는 자리에서 나눴습니다.
+
+### 장편
+
+장편은 분량이 커서 **사람이 처음부터 끝까지 읽고 교정하지 않았습니다.** 도구가 규칙으로 할 수 있는 일을 하고, 기계가 찾아낸 자리만 읽었습니다.
+
+1. 위키문헌의 머리말 · 꼬리말 틀과 장면 가름 표시를 뺐습니다.
+2. 문단 안의 줄바꿈은 빈칸으로 이었습니다. `:` 로 들여 쓴 줄(노래 · 시 · 편지)은 줄을 살렸습니다.
+3. 겹친 빈칸을 하나로, `―---` 를 `――` 로, 곧은 따옴표를 굽은 따옴표로 바꿨습니다.
+4. 기계가 찾아낸 흠 가운데 고칠 길이 분명한 것만 고쳤습니다(빠진 따옴표, 뒤집힌 따옴표, 엮은이의 주 등 — 「태평천하」 1곳 · 「상록수」 5곳 · 「무정」 11곳).
+5. 「무정」의 한자 병기가 아닌 괄호 200곳을 읽고 177곳을 가렸습니다(위의 알림).
+
+규칙으로 고친 것은 수를, 낱낱이 고친 곳은 「앞 → 뒤」를, 기계가 찾았으나 고치지 못한 곳은 자리를 [docs/corrections.md](docs/corrections.md) 에 적었습니다. **옮겨 적으며 생긴 흠이 더 남아 있을 수 있습니다.**
+
+**장편의 장은 원문의 단위 그대로입니다.** 「태평천하」의 장 제목은 위키문헌 문서에 있는 제목이고, 「상록수」는 그 판에 제목이 없어 「제1장」 … 으로, 「무정」은 신문 연재 126회를 「제1회」 … 로 두었습니다.
+
+자세한 것은 [docs/sources.md](docs/sources.md) 에 있습니다.
+
+## 권리
+
+- 여섯 작가는 모두 사망한 지 70년이 넘었고, 대한민국 저작권법이 정한 저작재산권 보호기간이 끝났습니다. 근거는 [docs/sources.md](docs/sources.md) 에 있습니다.
+- 위키문헌의 본문이 어느 판본을 옮긴 것인지는 문서에 적혀 있지 않습니다. 「무정」의 판에는 엮은이의 주와 판본을 견준 괄호가 섞여 있었습니다 — 주는 빼고, 괄호는 가렸습니다.
+- 다른 나라의 보호기간은 여기서 따지지 않았습니다. 대한민국 밖에서 쓰려면 그 나라의 법을 확인해야 합니다.
+- 이 문서는 법률 자문이 아닙니다.
+
+## 만들기
+
+Python 3.10 이상이 있으면 됩니다. 표지를 줄일 때만 Pillow 가 필요합니다.
+
+```
+python -I -X utf8 tools/novel.py fetch              # 위키텍스트를 판 번호로 받는다 → src/
+python -I -X utf8 tools/novel.py build              # src/ → works/<id>/ · docs/corrections.md
+python -I -X utf8 tools/novel.py cover <id> <그림>  # 표지를 너비 720px WebP 로 줄인다
+python -I -X utf8 tools/novel.py release            # works/<id>/ → dist/<id>.zip · SHA256SUMS
+python -I -X utf8 tools/novel.py pin <색인 문서>    # 장편을 더할 때 — 하위 문서를 지금 판으로 고정할 줄을 찍는다
+```
+
+- `fetch` 는 받은 위키텍스트의 md5 가 도구에 적힌 값과 다르면 멈춥니다. 이미 받아 둔 것은 다시 받지 않습니다.
+- `build` 는 장을 이어 붙인 것이 본문과 다르거나, 고칠 곳이 꼭 한 번 나오지 않거나, 따옴표가 닫히지 않으면 멈춥니다.
+- `release` 는 같은 입력에 같은 바이트의 zip 을 만듭니다. 표지가 없는 작품이 있으면 멈춥니다.
+- 작품 · 장을 나누는 자리 · 고친 곳은 모두 `tools/novel.py` 의 `WORKS` 표에 있습니다. 표를 고치고 `build` 를 다시 돌리면 `works/` 와 `docs/corrections.md` 가 함께 바뀝니다.
+
+---
+
+## English summary
+
+Sample works for **SusuRead** (수수리드), an audiobook-style reader app: Korean fiction from the 1910s–1930s whose copyright term has expired in the Republic of Korea — four short stories and three novels.
+
+- The text comes from Korean Wikisource, pinned by revision id (see the tables above and [docs/corrections.md](docs/corrections.md)).
+- Each work is split into chapter files (`works/<id>/NN. title.txt`, UTF-8, LF) with an `info.json`. For the short stories the chapter titles are ours, not the authors'. For the novels the chapters follow the source (subpages or serial instalments).
+- The short stories were proofread; every character changed from the Wikisource revision is listed in [docs/corrections.md](docs/corrections.md). **The novels were not proofread end to end by a human** — only rule-based clean-up and machine-detected fixes were applied, and transcription errors may remain. The Wikisource text of *Mujeong* is a transcription of a collated edition with 200 non-hanja parentheticals (corrections of the base text, passages missing from it, variant wordings, glosses); each was read and 177 were resolved into the running text by editorial judgement — without consulting the original editions — and every one is listed in [docs/corrections.md](docs/corrections.md).
+- The copyright statement covers the Republic of Korea only. Other jurisdictions were not assessed. This is not legal advice.

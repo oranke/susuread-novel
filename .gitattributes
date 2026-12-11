@@ -1,0 +1,8 @@
+# 텍스트는 LF 로 둔다 — 장 TXT 의 바이트가 어느 기기에서 받아도 같아야 한다.
+* text=auto eol=lf
+
+# 바이너리
+*.webp binary
+*.png  binary
+*.jpg  binary
+*.zip  binary

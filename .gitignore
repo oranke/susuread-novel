@@ -1,0 +1,10 @@
+# 받은 위키텍스트 — 판 번호와 md5 로 다시 받을 수 있다 (tools/novel.py fetch). 저장소에 넣지 않는다.
+src/
+
+# 배포 zip — Releases 에만 올린다.
+dist/
+
+# 표지 원본(줄이기 전) 등을 두는 작업 폴더
+staging/
+
+__pycache__/
