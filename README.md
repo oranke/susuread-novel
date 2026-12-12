@@ -81,7 +81,7 @@ tools/novel.py     받기 · 만들기 · 표지 줄이기 · 배포(zip · 썸�
 - 다른 나라의 보호기간은 여기서 따지지 않았습니다. 대한민국 밖에서 쓰려면 그 나라의 법을 확인해야 합니다.
 - **이 저장소가 더한 것** — 도구(`tools/`), 장을 나눈 자리와 단편의 장 제목, `info.json` 의 소개 글, 문서(`docs/`)는 [MIT 라이선스](LICENSE)입니다. 본문은 보호기간이 끝난 공유 저작물이라 이 라이선스의 대상이 아닙니다.
 - 표지는 생성형 AI 로 만든 그림입니다. 그림에 권리가 생기는지, 서비스의 약관이 쓰임을 어떻게 정하는지는 따지지 않았습니다 — [docs/sources.md](docs/sources.md) 의 「표지」 절.
-- 이 문서는 법률 자문이 아닙니다.
+- 법률 자문을 받지 않았습니다.
 
 ## 만들기
 
@@ -150,5 +150,5 @@ Sample works for **SusuRead** (수수리드), an audiobook-style reader app: Kor
 - The text comes from Korean Wikisource, pinned by revision id (see the tables above and [docs/corrections.md](docs/corrections.md)).
 - Each work is split into chapter files (`works/<id>/NN. title.txt`, UTF-8, LF) with an `info.json`. For the short stories the chapter titles are ours, not the authors'. For the novels the chapters follow the source (subpages or serial instalments).
 - The short stories were proofread; every character changed from the Wikisource revision is listed in [docs/corrections.md](docs/corrections.md). **The novels were not proofread end to end by a human** — only rule-based clean-up and machine-detected fixes were applied, and transcription errors may remain. The Wikisource text of *Mujeong* is a transcription of a collated edition with 200 non-hanja parentheticals (corrections of the base text, passages missing from it, variant wordings, glosses); each was read and 177 were resolved into the running text by editorial judgement — without consulting the original editions — and every one is listed in [docs/corrections.md](docs/corrections.md).
-- The copyright statement covers the Republic of Korea only. Other jurisdictions were not assessed. This is not legal advice.
+- The copyright statement covers the Republic of Korea only. Other jurisdictions were not assessed. No legal advice was sought.
 - What this repository adds — the tool, the chapter division and the short stories' chapter titles, the blurbs in `info.json`, and the docs — is under the [MIT License](LICENSE). The texts themselves are in the public domain and not covered by it. The covers are AI-generated images; whether any rights subsist in them, or what the generating service's terms allow, was not assessed.
