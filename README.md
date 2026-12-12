@@ -34,13 +34,13 @@
 works/<id>/        작품 하나 — 장 TXT(`01. 제목.txt` …) · info.json · cover.webp
 docs/sources.md    작품마다 원문의 출처 · 나눈 방식 · 그대로 둔 것 · 알려진 흠 · 표지의 출처 · 권리
 docs/corrections.md  원문에서 고친 곳의 표 (도구가 만든다)
-tools/novel.py     받기 · 만들기 · 표지 줄이기 · 배포 zip
+tools/novel.py     받기 · 만들기 · 표지 줄이기 · 배포(zip · 썸네일 · index.json)
 ```
 
 - 장 TXT 는 UTF-8 · BOM 없음 · LF 이고, 문단 사이에 빈 줄이 하나 있습니다. 노래 · 시처럼 줄을 살린 곳은 빈 줄 없이 줄이 이어집니다.
 - 장이 100개를 넘는 작품은 파일 번호가 세 자리입니다(`001. 제1회.txt`).
 - `info.json` 의 키는 `title` · `author` · `genre` · `description` · `cover` 입니다.
-- 받은 위키텍스트(`src/`)와 배포 zip(`dist/`)은 git 에 넣지 않습니다. 위키텍스트는 판 번호와 md5 로 다시 받을 수 있습니다.
+- 받은 위키텍스트(`src/`)와 배포 파일(`dist/`)은 git 에 넣지 않습니다. 위키텍스트는 판 번호와 md5 로 다시 받을 수 있고, 배포 파일은 `release` 가 같은 바이트로 다시 만듭니다.
 
 ## 원문과 편집
 
@@ -83,20 +83,61 @@ tools/novel.py     받기 · 만들기 · 표지 줄이기 · 배포 zip
 
 ## 만들기
 
-Python 3.10 이상을 사용합니다. 표지를 줄일 때만 Pillow 가 필요합니다.
+Python 3.10 이상을 사용합니다. `cover` 와 `release` 에만 Pillow 가 필요합니다.
 
 ```
 python -I -X utf8 tools/novel.py fetch              # 위키텍스트를 판 번호로 받는다 → src/
 python -I -X utf8 tools/novel.py build              # src/ → works/<id>/ · docs/corrections.md
 python -I -X utf8 tools/novel.py cover <id> <그림>  # 표지를 너비 720px WebP 로 줄인다
-python -I -X utf8 tools/novel.py release            # works/<id>/ → dist/<id>.zip · SHA256SUMS
+python -I -X utf8 tools/novel.py release            # works/<id>/ → dist/<id>.zip · <id>-thumb.webp · index.json · SHA256SUMS
 python -I -X utf8 tools/novel.py pin <색인 문서>    # 장편을 더할 때 — 하위 문서를 지금 판으로 고정할 줄을 찍는다
 ```
 
 - `fetch` 는 받은 위키텍스트의 md5 가 도구에 적힌 값과 다르면 멈춥니다. 이미 받아 둔 것은 다시 받지 않습니다.
 - `build` 는 장을 이어 붙인 것이 본문과 다르거나, 고칠 곳이 꼭 한 번 나오지 않거나, 따옴표가 닫히지 않으면 멈춥니다.
-- `release` 는 같은 입력에 같은 바이트의 zip 을 만듭니다. 표지가 없는 작품이 있으면 멈춥니다.
+- `release` 는 같은 입력에 같은 바이트를 만듭니다. 표지가 없는 작품이 있으면 멈춥니다.
 - 작품 · 장을 나누는 자리 · 고친 곳은 모두 `tools/novel.py` 의 `WORKS` 표에 있습니다. 표를 고치고 `build` 를 다시 돌리면 `works/` 와 `docs/corrections.md` 가 함께 바뀝니다.
+
+## 배포
+
+`release` 가 만든 `dist/` 의 파일을 그대로 GitHub Releases 에 올립니다. 앱은 `releases/latest/download/index.json` 을 받아 목록을 그리고, 고른 작품의 zip 을 같은 자리에서 받습니다.
+
+| 파일 | 무엇 |
+|---|---|
+| `index.json` | 작품 목록 — 아래 참고 |
+| `<id>.zip` | 작품 하나 — 장 TXT · `info.json` · `cover.webp` |
+| `<id>-thumb.webp` | 목록용 썸네일 — 표지를 너비 360px 로 줄인 것 |
+| `SHA256SUMS` | zip 의 sha256 (사람이 보는 용도 — 같은 값이 `index.json` 에도 있습니다) |
+
+`index.json` 은 앱이 요청 한 번으로 목록을 그릴 수 있게 작품마다 다음을 담습니다. 파일 이름은 `index.json` 과 같은 자리의 상대 이름이라, `latest` 와 고정 태그에서 같은 `index.json` 을 씁니다.
+
+```json
+{
+  "format": 1,
+  "works": [
+    {
+      "id": "bombom",
+      "title": "봄봄",
+      "author": "김유정",
+      "genre": ["단편", "근대 소설", "해학 소설"],
+      "description": "점순이 키가 자라면 …",
+      "chapters": 5,
+      "chars": 11025,
+      "thumb": "bombom-thumb.webp",
+      "zip": "bombom.zip",
+      "bytes": 158377,
+      "sha256": "4c2733a2…",
+      "source": "https://ko.wikisource.org/w/index.php?oldid=458652"
+    }
+  ]
+}
+```
+
+- `format` 은 `index.json` 의 판입니다. 필드를 더할 때는 올리지 않고, 필드의 뜻이 바뀔 때만 올립니다.
+- `chapters` · `chars` · `bytes` 는 받기 전에 분량을 보여 주기 위한 것입니다. `chars` 는 위 표와 같은 수입니다.
+- `sha256` 은 받은 zip 을 검증하는 값이자, 작품이 바뀌었는지 가리는 판입니다. zip 은 같은 입력에 같은 바이트이므로 본문이 그대로면 릴리스를 다시 해도 값이 같습니다.
+- `source` 는 본문의 출처입니다 — 단편은 고정한 위키문헌 판, 장편은 색인 문서.
+- 앱에 함께 배포되는 두 편은 여기 없습니다. 앱이 내장 목록과 합칩니다.
 
 ---
 

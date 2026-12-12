@@ -4,7 +4,7 @@
     python -I -X utf8 tools/novel.py fetch              위키텍스트를 판 번호로 받는다 → src/ (git 무시)
     python -I -X utf8 tools/novel.py build              src/ → works/<id>/ 장 TXT · info.json · docs/corrections.md
     python -I -X utf8 tools/novel.py cover <id> <그림>  표지를 줄여 works/<id>/cover.webp 로 (Pillow 필요)
-    python -I -X utf8 tools/novel.py release            works/<id>/ → dist/<id>.zip · SHA256SUMS
+    python -I -X utf8 tools/novel.py release            works/<id>/ → dist/<id>.zip · <id>-thumb.webp · index.json · SHA256SUMS (Pillow 필요)
     python -I -X utf8 tools/novel.py pin <색인 문서>    장편의 하위 문서를 지금 판으로 고정 — `pages` 에 넣을 줄을 찍는다
 
 작품 · 판 번호 · 장을 끊는 자리 · 고친 곳은 모두 아래 `WORKS` 표에 있다. 표를 고치면 `build` 를 다시 돌린다.
@@ -48,6 +48,10 @@ AGENT = 'novel-sample-tool/1.0'
 DIVIDER = '<center>🙝🙟</center>'
 COVER_WIDTH = 720      # 표지 — 너비 720px · 손실 WebP 품질 82
 COVER_QUALITY = 82
+THUMB_WIDTH = 360      # 목록용 썸네일 — 너비 360px · 품질 78 (release 가 표지에서 만든다)
+THUMB_QUALITY = 78
+INDEX_FORMAT = 1       # index.json 의 판 — 필드의 뜻이 바뀔 때만 올린다
+WIKI = 'https://ko.wikisource.org'
 
 WORKS = [
     {
@@ -1058,38 +1062,68 @@ def cmd_build(_: argparse.Namespace) -> None:
 
 # ── cover ────────────────────────────────────────────────────────────────────
 
-def cmd_cover(a: argparse.Namespace) -> None:
-    """표지 원본을 너비 720px · 손실 WebP 로 줄인다. 원본은 건드리지 않는다."""
-    from PIL import Image  # 이 명령에만 필요하다
+def shrink(image: Path, out: Path, width: int, quality: int) -> tuple[tuple[int, int], tuple[int, int]]:
+    """그림을 너비 `width` 의 손실 WebP 로 줄여 `out` 에 쓴다. 원본은 건드리지 않는다. (원본 크기, 줄인 크기)를 돌려준다."""
+    from PIL import Image  # cover · release 에만 필요하다
 
+    with Image.open(image) as im:
+        w0, h0 = im.size
+        h = round(h0 * width / w0)
+        im.convert('RGB').resize((width, h), Image.LANCZOS).save(out, 'WEBP', quality=quality, method=6)
+    return (w0, h0), (width, h)
+
+
+def cmd_cover(a: argparse.Namespace) -> None:
+    """표지 원본을 너비 720px · 손실 WebP 로 줄인다."""
     if a.id not in {w['id'] for w in WORKS}:
         sys.exit(f'모르는 id: {a.id}')
     out = Path(a.out) if a.out else WORKS_DIR / a.id / 'cover.webp'
-    with Image.open(a.image) as im:
-        w0, h0 = im.size
-        h = round(h0 * COVER_WIDTH / w0)
-        small = im.convert('RGB').resize((COVER_WIDTH, h), Image.LANCZOS)
-        small.save(out, 'WEBP', quality=COVER_QUALITY, method=6)
-    print(f'{a.image} {w0}×{h0} → {out} {COVER_WIDTH}×{h} · {out.stat().st_size} B')
+    (w0, h0), (w1, h1) = shrink(Path(a.image), out, COVER_WIDTH, COVER_QUALITY)
+    print(f'{a.image} {w0}×{h0} → {out} {w1}×{h1} · {out.stat().st_size} B')
 
 
 # ── release ──────────────────────────────────────────────────────────────────
 
-def cmd_release(a: argparse.Namespace) -> None:
-    """works/<id>/ → dist/<id>.zip. 같은 입력이면 같은 바이트 — 이름 차례 · 시각(1980-01-01) · 권한을 고정한다.
+def source_url(w: dict) -> str:
+    """작품의 출처 — 단편은 고정한 판, 장편은 색인 문서."""
+    if 'pages' in w:
+        return f"{WIKI}/wiki/{urllib.parse.quote(w['index'])}"
+    return f"{WIKI}/w/index.php?oldid={w['rev']}"
 
+
+def text_chars(chapters: list[Path]) -> int:
+    """장 TXT 의 글자 수 — build 가 세는 것과 같다(문단 글자의 합 · 문단 사이의 빈 줄은 세지 않는다)."""
+    return sum(len(para)
+               for p in chapters
+               for para in p.read_bytes().decode('utf-8').rstrip('\n').split('\n\n'))
+
+
+def cmd_release(a: argparse.Namespace) -> None:
+    """works/<id>/ → dist/<id>.zip · <id>-thumb.webp, 그리고 그 목록 dist/index.json.
+
+    같은 입력이면 같은 바이트 — zip 은 이름 차례 · 시각(1980-01-01) · 권한을 고정하고, index.json 은 WORKS 의 차례로 쓴다.
     zip 안의 한글 이름은 UTF-8 (Python 이 비 ASCII 이름에 0x800 플래그를 단다). 표지는 이미 압축된 WebP 라 저장만 한다.
+
+    index.json 은 앱이 목록 화면을 그리는 데 필요한 것을 한 번에 준다 — 제목 · 작가 · 갈래 · 소개 · 장 수 · 글자 수 ·
+    썸네일 · zip 의 이름 · 바이트 · sha256 · 출처. 파일 이름은 index.json 과 같은 자리의 상대 이름이다(절대 URL 을 넣지 않는다 —
+    `releases/latest/download/` 와 고정 태그에서 같은 index 를 쓴다). sha256 은 받은 것을 검증하고, 바뀐 작품을 가리는 「판」이다.
     """
     DIST.mkdir(exist_ok=True)
-    sums = []
+    sums, index = [], []
     for w in WORKS:
         src = WORKS_DIR / w['id']
         files = sorted(p for p in src.iterdir() if p.is_file())
-        if not any(p.suffix == '.txt' for p in files):
+        chapters = [p for p in files if p.suffix == '.txt']
+        if not chapters:
             sys.exit(f'{w["id"]}: 장 TXT 가 없다 — 먼저 build')
-        if not (src / 'cover.webp').exists():
-            if not a.no_cover_ok:
-                sys.exit(f'{w["id"]}: cover.webp 가 없다 (시험으로 만들려면 --no-cover-ok)')
+        cover = src / 'cover.webp'
+        thumb = None
+        if cover.exists():
+            thumb = DIST / f'{w["id"]}-thumb.webp'
+            shrink(cover, thumb, THUMB_WIDTH, THUMB_QUALITY)
+        elif not a.no_cover_ok:
+            sys.exit(f'{w["id"]}: cover.webp 가 없다 (시험으로 만들려면 --no-cover-ok)')
+        else:
             print(f'⚠️ {w["id"]}: 표지 없이 만든다 — 배포하지 않는다')
         out = DIST / f'{w["id"]}.zip'
         with zipfile.ZipFile(out, 'w') as z:
@@ -1101,12 +1135,30 @@ def cmd_release(a: argparse.Namespace) -> None:
         data = out.read_bytes()
         digest = hashlib.sha256(data).hexdigest()
         sums.append(f'{digest}  {out.name}')
-        print(f'dist/{out.name}  {len(files)} 파일  {len(data)} B  sha256 {digest}')
+        index.append({
+            'id': w['id'],
+            'title': w['info']['title'],
+            'author': w['info']['author'],
+            'genre': w['info']['genre'],
+            'description': w['info']['description'],
+            'chapters': len(chapters),
+            'chars': text_chars(chapters),
+            'thumb': thumb.name if thumb else None,
+            'zip': out.name,
+            'bytes': len(data),
+            'sha256': digest,
+            'source': source_url(w),
+        })
+        print(f'dist/{out.name}  {len(files)} 파일  {len(data)} B  sha256 {digest}'
+              + (f'  · {thumb.name} {thumb.stat().st_size} B' if thumb else ''))
+    index_json = json.dumps({'format': INDEX_FORMAT, 'works': index}, ensure_ascii=False, indent=2) + '\n'
+    (DIST / 'index.json').write_bytes(index_json.encode('utf-8'))
+    print(f'dist/index.json  작품 {len(index)}  {len(index_json.encode("utf-8"))} B')
     if a.no_cover_ok:
         print('SHA256SUMS 는 쓰지 않았다 (--no-cover-ok)')
     else:
-        (ROOT / 'SHA256SUMS').write_bytes(('\n'.join(sums) + '\n').encode('utf-8'))
-        print('SHA256SUMS 를 다시 썼다')
+        (DIST / 'SHA256SUMS').write_bytes(('\n'.join(sums) + '\n').encode('utf-8'))
+        print('dist/SHA256SUMS 를 다시 썼다')
 
 
 def main() -> None:
@@ -1123,7 +1175,7 @@ def main() -> None:
     c.add_argument('image')
     c.add_argument('--out', help='다른 곳에 쓴다 (시험용)')
     c.set_defaults(fn=cmd_cover)
-    r = sub.add_parser('release', help='works/ → dist/<id>.zip · SHA256SUMS')
+    r = sub.add_parser('release', help='works/ → dist/<id>.zip · <id>-thumb.webp · index.json · SHA256SUMS')
     r.add_argument('--no-cover-ok', action='store_true', help='표지가 없어도 만든다 (시험용 — SHA256SUMS 를 쓰지 않는다)')
     r.set_defaults(fn=cmd_release)
     a = ap.parse_args()
