@@ -21,7 +21,7 @@
 | id | 작품 | 작가 | 발표 | 장 | 본문 | 원문 (위키문헌) |
 |---|---|---|---|---:|---:|---|
 | `taepyeong` | 태평천하 | 채만식 (1902–1950) | 1938 | 15 | 160,846자 | [태평천하](https://ko.wikisource.org/wiki/태평천하) 의 하위 문서 15 |
-| `sangnoksu` | 상록수 | 심훈 (1901–1936) | 1935–1936 | 17 | 244,085자 | [상록수](https://ko.wikisource.org/wiki/상록수) 의 하위 문서 17 |
+| `sangnoksu` | 상록수 | 심훈 (1901–1936) | 1935–1936 | 17 | 244,086자 | [상록수](https://ko.wikisource.org/wiki/상록수) 의 하위 문서 17 |
 | `mujeong` | 무정 | 이광수 (1892–1950) | 1917 | 126 | 319,911자 | [무정](https://ko.wikisource.org/wiki/무정) 의 하위 문서 7 |
 
 본문의 글자 수는 빈칸을 넣어 센 것입니다. 장편의 하위 문서마다 고정한 판 번호와 md5 는 [docs/corrections.md](docs/corrections.md) 에 있습니다.
