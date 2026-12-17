@@ -5,9 +5,10 @@
     python -I -X utf8 tools/novel.py build              src/ → works/<id>/ 장 TXT · info.json · docs/corrections.md
     python -I -X utf8 tools/novel.py cover <id> <그림>  표지를 줄여 works/<id>/cover.webp 로 (Pillow 필요)
     python -I -X utf8 tools/novel.py release            works/<id>/ → dist/<id>.zip · <id>-thumb.webp · index.json · SHA256SUMS (Pillow 필요)
+    python -I -X utf8 tools/novel.py site               dist/ 의 index.json · 썸네일 → _site/ 작품 소개 페이지 (GitHub Pages)
     python -I -X utf8 tools/novel.py pin <색인 문서>    장편의 하위 문서를 지금 판으로 고정 — `pages` 에 넣을 줄을 찍는다
 
-작품 · 판 번호 · 장을 끊는 자리 · 고친 곳은 모두 아래 `WORKS` 표에 있다. 표를 고치면 `build` 를 다시 돌린다.
+작품 · 발표 연도(`year` — 페이지에만 쓴다) · 판 번호 · 장을 끊는 자리 · 고친 곳은 모두 아래 `WORKS` 표에 있다. 표를 고치면 `build` 를 다시 돌린다.
 
 작품은 두 갈래다.
   · 단편 — 위키문헌 문서 하나(`page` · `rev` · `md5`). 사람이 읽고 흠을 고쳤다. 장은 이 저장소가 나누고 제목을 붙였다
@@ -29,8 +30,10 @@ TXT 는 UTF-8 · BOM 없음 · LF · 문단 사이 빈 줄 하나. 장을 이으
 import argparse
 import collections
 import hashlib
+import html
 import json
 import re
+import shutil
 import sys
 import time
 import urllib.error
@@ -43,6 +46,8 @@ ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / 'src'
 WORKS_DIR = ROOT / 'works'
 DIST = ROOT / 'dist'
+SITE = ROOT / '_site'
+SITE_SRC = ROOT / 'tools' / 'site'
 API = 'https://ko.wikisource.org/w/api.php'
 AGENT = 'novel-sample-tool/1.0'
 DIVIDER = '<center>🙝🙟</center>'
@@ -52,10 +57,13 @@ THUMB_WIDTH = 360      # 목록용 썸네일 — 너비 360px · 품질 78 (rele
 THUMB_QUALITY = 78
 INDEX_FORMAT = 1       # index.json 의 판 — 필드의 뜻이 바뀔 때만 올린다
 WIKI = 'https://ko.wikisource.org'
+DOWNLOAD = 'https://github.com/oranke/susuread-novel/releases/latest/download'
+SITE_URL = 'https://oranke.github.io/susuread-novel/'
 
 WORKS = [
     {
         'id': 'bombom',
+        'year': '1935',
         'page': '봄봄',
         'rev': 458652,
         'md5': 'fc4b84393231c67dc02fcd2179f3262d',
@@ -89,6 +97,7 @@ WORKS = [
     },
     {
         'id': 'nalgae',
+        'year': '1936',
         'page': '날개',
         'rev': 221326,
         'md5': '88076a9ac111b4ed5500d106d9961130',
@@ -130,6 +139,7 @@ WORKS = [
     },
     {
         'id': 'dongbaek',
+        'year': '1936',
         'page': '동백꽃',
         'rev': 465103,
         'md5': '7b2a31a120b2d59b590ae6d3e28ee556',
@@ -157,6 +167,7 @@ WORKS = [
     },
     {
         'id': 'bsagam',
+        'year': '1925',
         'page': 'B사감과 러브레터',
         'rev': 470248,
         'md5': 'e718a4164f667e6317acaa13b9bd1909',
@@ -178,6 +189,7 @@ WORKS = [
     # ── 장편 — 본문이 하위 문서 여럿에 있다 ─────────────────────────────────────
     {
         'id': 'taepyeong',
+        'year': '1938',
         'index': '태평천하',
         'pages': [
             ('태평천하/제1장', 227969, '3e5ab7b2b51e02abf1b78755312adbc1'),
@@ -212,6 +224,7 @@ WORKS = [
     },
     {
         'id': 'sangnoksu',
+        'year': '1935–1936',
         'index': '상록수',
         'pages': [
             ('상록수/제1장', 124384, 'd5d0f1d386251a3b1c729a91d60f9be2'),
@@ -263,6 +276,7 @@ WORKS = [
     },
     {
         'id': 'mujeong',
+        'year': '1917',
         'index': '무정',
         'pages': [
             ('무정/1장~20장', 191286, '4abee7fe53347881d41884bea68661a9'),
@@ -1169,6 +1183,72 @@ def cmd_release(a: argparse.Namespace) -> None:
         print('dist/SHA256SUMS 를 다시 썼다')
 
 
+def work_card(work: dict, w: dict) -> str:
+    """페이지의 작품 카드 하나 — [work] 는 index.json 의 항목, [w] 는 WORKS 의 항목(발표 연도 · 교정 여부)."""
+    e = html.escape
+    title = e(work['title'])
+    badge = ' <span class="badge">교정하지 않음</span>' if 'pages' in w else ''
+    return f'''        <li class="card">
+          <img class="cover" src="{e(work['thumb'])}" width="112" height="164" alt="「{title}」 표지">
+          <div class="head">
+            <h3>{title}{badge}</h3>
+            <p class="meta">{e(work['author'])} · {e(w['year'])}</p>
+            <p class="meta">{work['chapters']}장 · {work['chars']:,}자</p>
+          </div>
+          <p class="desc">{e(work['description'])}</p>
+          <p class="actions">
+            <a class="button" href="{DOWNLOAD}/{e(work['zip'])}"><span class="sr">{title} </span>내려받기 · {round(work['bytes'] / 1024)} KB</a>
+            <a class="source" href="{e(work['source'])}"><span class="sr">{title} </span>원문 (위키문헌)</a>
+          </p>
+        </li>'''
+
+
+def cmd_site(_: argparse.Namespace) -> None:
+    """dist/index.json · 썸네일 + tools/site/ → _site/ — GitHub Pages 에 올리는 페이지 한 장.
+
+    작품 목록은 works/ 가 아니라 **릴리스의 index.json** 에서 온다 — 페이지가 말하는 장 수 · 용량이 내려받는 zip 과 같아야 한다.
+    Actions(`.github/workflows/pages.yml`)는 최신 릴리스의 index.json · 썸네일을 dist/ 에 받아 이것을 돌린다.
+    발표 연도와 교정 여부는 index.json 에 없어 WORKS 에서 온다. 문구는 template.html · 디자인은 DESIGN.md.
+    """
+    index_file = DIST / 'index.json'
+    if not index_file.exists():
+        sys.exit('dist/index.json 이 없다 — 먼저 release')
+    index = json.loads(index_file.read_text('utf-8'))
+    if index['format'] != INDEX_FORMAT:
+        sys.exit(f'index.json 의 format 이 {index["format"]} 이다 — {INDEX_FORMAT} 만 안다')
+    table = {w['id']: w for w in WORKS}
+    unknown = [work['id'] for work in index['works'] if work['id'] not in table]
+    if unknown:
+        sys.exit(f'WORKS 에 없는 작품이 index.json 에 있다: {", ".join(unknown)}')
+
+    shutil.rmtree(SITE, ignore_errors=True)
+    SITE.mkdir()
+    short, long = [], []
+    for work in index['works']:
+        w = table[work['id']]
+        (long if 'pages' in w else short).append(work_card(work, w))
+        shutil.copyfile(DIST / work['thumb'], SITE / work['thumb'])
+    for name in ('icon.svg', 'og.jpg'):
+        shutil.copyfile(SITE_SRC / name, SITE / name)
+
+    n = len(index['works'])
+    native = ('', '한', '두', '세', '네', '다섯', '여섯', '일곱', '여덟', '아홉', '열')
+    values = {
+        'CSS': (SITE_SRC / 'style.css').read_text('utf-8').rstrip(),
+        'SHORT': '\n'.join(short),
+        'LONG': '\n'.join(long),
+        'COUNT': native[n] if n < len(native) else str(n),
+        'SITE': SITE_URL,
+    }
+    template = (SITE_SRC / 'template.html').read_text('utf-8')
+    missing = values.keys() ^ set(re.findall(r'@@(\w+)@@', template))
+    if missing:
+        sys.exit(f'template.html 의 자리와 채울 값이 맞지 않는다: {", ".join(sorted(missing))}')
+    page = re.sub(r'@@(\w+)@@', lambda m: values[m[1]], template)
+    (SITE / 'index.html').write_bytes(page.encode('utf-8'))
+    print(f'_site/index.html  작품 {n} (단편 {len(short)} · 장편 {len(long)})  {len(page.encode("utf-8"))} B')
+
+
 def main() -> None:
     sys.stdout.reconfigure(encoding='utf-8')
     ap = argparse.ArgumentParser(description='근대소설 샘플 도구')
@@ -1186,6 +1266,7 @@ def main() -> None:
     r = sub.add_parser('release', help='works/ → dist/<id>.zip · <id>-thumb.webp · index.json · SHA256SUMS')
     r.add_argument('--no-cover-ok', action='store_true', help='표지가 없어도 만든다 (시험용 — SHA256SUMS 를 쓰지 않는다)')
     r.set_defaults(fn=cmd_release)
+    sub.add_parser('site', help='dist/ 의 index.json · 썸네일 → _site/ 작품 소개 페이지').set_defaults(fn=cmd_site)
     a = ap.parse_args()
     a.fn(a)
 

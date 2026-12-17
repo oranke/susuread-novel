@@ -4,6 +4,9 @@ src/
 # 배포 zip — Releases 에만 올린다.
 dist/
 
+# 작품 소개 페이지 — Actions 가 릴리스에서 만들어 GitHub Pages 에 올린다 (tools/novel.py site).
+_site/
+
 # 표지 원본(줄이기 전) 등을 두는 작업 폴더
 staging/
 

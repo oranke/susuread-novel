@@ -1,0 +1,51 @@
+# 작품 소개 페이지 → GitHub Pages.
+#
+# 최신 릴리스의 index.json · 썸네일을 받아 `tools/novel.py site` 로 페이지를 만들고 올린다.
+# 릴리스를 내면 목록이, main 에서 페이지의 글이나 모양을 고치면 페이지가 바뀐다.
+#
+# 저장소 설정 (한 번):
+#   - Settings → Pages → Source 를 「GitHub Actions」로
+#   - Settings → Environments → github-pages → 배포를 허용할 태그에 `v*` — 릴리스로 돌 때는 main 이 아니라 태그에서 돈다
+name: pages
+
+on:
+  release:
+    types: [released]
+  push:
+    branches: [main]
+    paths:
+      - tools/site/**
+      - tools/novel.py
+      - .github/workflows/pages.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# 올리는 중인 것은 끝까지 두고, 그 뒤에 밀린 것은 마지막 하나만 돈다
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: 최신 릴리스의 목록과 썸네일
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release download --dir dist --pattern index.json --pattern '*-thumb.webp'
+      - name: 페이지 만들기
+        run: python3 -I -X utf8 tools/novel.py site
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v5

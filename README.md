@@ -5,6 +5,8 @@
 
 앱에 함께 배포되는 두 편(「메밀꽃 필 무렵」 · 「운수 좋은 날」)은 이 저장소에서는 제외됩니다.
 
+작품을 둘러보고 내려받는 페이지: <https://oranke.github.io/susuread-novel/>
+
 ## 작품
 
 ### 단편 — 읽고 교정 완료
@@ -34,13 +36,15 @@
 works/<id>/        작품 하나 — 장 TXT(`01. 제목.txt` …) · info.json · cover.webp
 docs/sources.md    작품마다 원문의 출처 · 나눈 방식 · 그대로 둔 것 · 알려진 흠 · 표지의 출처 · 권리
 docs/corrections.md  원문에서 고친 곳의 표 (도구가 만든다)
-tools/novel.py     받기 · 만들기 · 표지 줄이기 · 배포(zip · 썸네일 · index.json)
+tools/novel.py     받기 · 만들기 · 표지 줄이기 · 배포(zip · 썸네일 · index.json) · 페이지
+tools/site/        작품 소개 페이지의 글(template.html) · 모양(style.css) · 아이콘 · 공유용 그림
+DESIGN.md          페이지의 디자인 — 색 · 글꼴 · 배치의 정본
 ```
 
 - 장 TXT 는 UTF-8 · BOM 없음 · LF 이고, 문단 사이에 빈 줄이 하나 있습니다. 노래 · 시처럼 줄을 살린 곳은 빈 줄 없이 줄이 이어집니다.
 - 장이 100개를 넘는 작품은 파일 번호가 세 자리입니다(`001. 제1회.txt`).
 - `info.json` 의 키는 `title` · `author` · `genre` · `description` · `cover` 입니다.
-- 받은 위키텍스트(`src/`)와 배포 파일(`dist/`)은 git 에 넣지 않습니다. 위키텍스트는 판 번호와 md5 로 다시 받을 수 있고, 배포 파일은 `release` 가 같은 바이트로 다시 만듭니다.
+- 받은 위키텍스트(`src/`)와 배포 파일(`dist/`), 만든 페이지(`_site/`)는 git 에 넣지 않습니다. 위키텍스트는 판 번호와 md5 로 다시 받을 수 있고, 배포 파일은 `release` 가 같은 바이트로 다시 만듭니다.
 
 ## 원문과 편집
 
@@ -92,6 +96,7 @@ python -I -X utf8 tools/novel.py fetch              # 위키텍스트를 판 번
 python -I -X utf8 tools/novel.py build              # src/ → works/<id>/ · docs/corrections.md
 python -I -X utf8 tools/novel.py cover <id> <그림>  # 표지를 너비 720px WebP 로 줄인다
 python -I -X utf8 tools/novel.py release            # works/<id>/ → dist/<id>.zip · <id>-thumb.webp · index.json · SHA256SUMS
+python -I -X utf8 tools/novel.py site               # dist/ 의 index.json · 썸네일 → _site/ 작품 소개 페이지
 python -I -X utf8 tools/novel.py pin <색인 문서>    # 장편을 더할 때 — 하위 문서를 지금 판으로 고정할 줄을 찍는다
 ```
 
@@ -140,6 +145,16 @@ python -I -X utf8 tools/novel.py pin <색인 문서>    # 장편을 더할 때 �
 - `sha256` 은 받은 zip 을 검증하는 값이자, 작품이 바뀌었는지 가리는 판입니다. zip 은 같은 입력에 같은 바이트이므로 본문이 그대로면 릴리스를 다시 해도 값이 같습니다.
 - `source` 는 본문의 출처입니다 — 단편은 고정한 위키문헌 판, 장편은 색인 문서.
 - 앱에 함께 배포되는 두 편은 여기 없습니다. 앱이 내장 목록과 합칩니다.
+
+### 작품 소개 페이지
+
+<https://oranke.github.io/susuread-novel/> 은 GitHub Actions([pages.yml](.github/workflows/pages.yml))가 최신 릴리스의 `index.json` 과 썸네일로 만들어 올립니다. zip 은 올리지 않고 릴리스로 연결합니다.
+
+- 릴리스를 내면 작품 목록이 바뀝니다. `main` 에서 `tools/site/` 나 `tools/novel.py` 를 고치면 페이지를 다시 만듭니다. Actions 화면에서 손으로 돌릴 수도 있습니다.
+- 페이지의 글은 `tools/site/template.html` 에 있습니다. 작품의 소개 글은 `WORKS` 표의 것이라, 고치면 릴리스를 다시 내야 페이지에 나옵니다.
+- 색 · 글꼴 · 배치는 [DESIGN.md](DESIGN.md) 를 먼저 고치고 `tools/site/style.css` 에 옮깁니다.
+- 작품의 발표 연도는 `index.json` 에 없어 `WORKS` 표의 `year` 에서 가져옵니다.
+- 공유용 그림 `tools/site/og.jpg` 는 손으로 만든 것입니다. 거기 나온 표지(단편 넷)를 바꾸면 함께 바꿔야 합니다.
 
 ---
 
