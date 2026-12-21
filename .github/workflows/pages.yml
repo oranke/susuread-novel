@@ -6,6 +6,10 @@
 # 저장소 설정 (한 번):
 #   - Settings → Pages → Source 를 「GitHub Actions」로
 #   - Settings → Environments → github-pages → 배포를 허용할 태그에 `v*` — 릴리스로 돌 때는 main 이 아니라 태그에서 돈다
+#   - Settings → Secrets and variables → Actions → `MANUAL_TOKEN` — 같은 페이지를 설명서 저장소(oranke/susuread-manual)의
+#     public/novel/ 에도 넣는다. Cloudflare 가 그것을 susuread.oranke.workers.dev/novel/ 로 게시한다.
+#     토큰은 fine-grained · 저장소 oranke/susuread-manual 하나 · Contents 읽기와 쓰기. 없으면 이 단계만 건너뛴다.
+#     대표 주소(canonical · og:url)는 두 곳 모두 GitHub Pages 다 — tools/novel.py 의 SITE_URL
 name: pages
 
 on:
@@ -32,6 +36,8 @@ concurrency:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    env:
+      HAS_MANUAL_TOKEN: ${{ secrets.MANUAL_TOKEN != '' }}
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -49,3 +55,24 @@ jobs:
           path: _site
       - id: deployment
         uses: actions/deploy-pages@v5
+      # 같은 _site 를 설명서 저장소에도 — Pages 배포가 끝난 뒤라 여기서 실패해도 Pages 는 그대로다
+      - name: 설명서 저장소 받기
+        if: env.HAS_MANUAL_TOKEN == 'true'
+        uses: actions/checkout@v7
+        with:
+          repository: oranke/susuread-manual
+          token: ${{ secrets.MANUAL_TOKEN }}
+          path: manual
+      - name: 설명서 저장소의 public/novel/ 에 넣기
+        if: env.HAS_MANUAL_TOKEN == 'true'
+        env:
+          REF: ${{ github.ref_name }}
+        run: |
+          rm -rf manual/public/novel
+          cp -r _site manual/public/novel
+          cd manual
+          git add -A public/novel
+          if git diff --cached --quiet; then echo '바뀐 것 없음'; exit 0; fi
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+            commit -q -m "작품 소개 페이지 — susuread-novel $REF"
+          git push -q

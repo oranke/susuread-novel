@@ -154,6 +154,7 @@ python -I -X utf8 tools/novel.py pin <색인 문서>    # 장편을 더할 때 �
 - 페이지의 글은 `tools/site/template.html` 에 있습니다. 작품의 소개 글은 `WORKS` 표의 것이라, 고치면 릴리스를 다시 내야 페이지에 나옵니다.
 - 색 · 글꼴 · 배치는 [DESIGN.md](DESIGN.md) 를 먼저 고치고 `tools/site/style.css` 에 옮깁니다.
 - 작품의 발표 연도는 `index.json` 에 없어 `WORKS` 표의 `year` 에서 가져옵니다.
+- 같은 페이지를 설명서 저장소(`oranke/susuread-manual`)의 `public/novel/` 에도 넣어 <https://susuread.oranke.workers.dev/novel/> 로도 보입니다. 저장소의 Actions 비밀값 `MANUAL_TOKEN` 이 있을 때만 돌고, 대표 주소는 GitHub Pages 입니다.
 - 공유용 그림 `tools/site/og.jpg` 는 손으로 만든 것입니다. 거기 나온 표지(단편 넷)를 바꾸면 함께 바꿔야 합니다.
 
 ---
