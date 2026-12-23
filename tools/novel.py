@@ -58,7 +58,7 @@ THUMB_QUALITY = 78
 INDEX_FORMAT = 1       # index.json 의 판 — 필드의 뜻이 바뀔 때만 올린다
 WIKI = 'https://ko.wikisource.org'
 DOWNLOAD = 'https://github.com/oranke/susuread-novel/releases/latest/download'
-SITE_URL = 'https://oranke.github.io/susuread-novel/'
+SITE_URL = 'https://susuread.oranke.workers.dev/novel/'
 
 WORKS = [
     {
