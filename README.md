@@ -3,7 +3,7 @@
 오디오북형 리더 앱 **수수리드(SusuRead)** 에서 다운로드 받을 샘플 작품을 준비하는 저장소입니다.
 저작권 보호기간이 끝난 한국 근대소설을 위키문헌의 원문에서 가져와, 앱이 읽기 좋게 장으로 나누고 작품 정보(`info.json`)를 붙였습니다.
 
-앱에 함께 배포되는 두 편(「메밀꽃 필 무렵」 · 「운수 좋은 날」)은 이 저장소에서는 제외됩니다.
+앱에 함께 배포되는 두 편(「메밀꽃 필 무렵」 · 「운수 좋은 날」)도 여기 있습니다. 앱은 서재에서 지운 샘플을 다시 넣어 주지 않으므로, 지운 사람이 다시 받을 수 있게 앱에 든 것과 같은 바이트로 둡니다.
 
 작품을 둘러보고 내려받는 페이지: <https://susuread.oranke.workers.dev/novel/>
 
@@ -25,6 +25,15 @@
 | `taepyeong` | 태평천하 | 채만식 (1902–1950) | 1938 | 15 | 160,846자 | [태평천하](https://ko.wikisource.org/wiki/태평천하) 의 하위 문서 15 |
 | `sangnoksu` | 상록수 | 심훈 (1901–1936) | 1935–1936 | 17 | 244,088자 | [상록수](https://ko.wikisource.org/wiki/상록수) 의 하위 문서 17 |
 | `mujeong` | 무정 | 이광수 (1892–1950) | 1917 | 126 | 319,911자 | [무정](https://ko.wikisource.org/wiki/무정) 의 하위 문서 7 |
+
+### 앱에 포함된 두 편 — 앱의 본문 그대로
+
+| id | 작품 | 작가 | 발표 | 장 | 본문 | 원문 (위키문헌) |
+|---|---|---|---|---:|---:|---|
+| `memil` | 메밀꽃 필 무렵 | 이효석 (1907–1942) | 1936 | 4 | 8,122자 | [판 426852](https://ko.wikisource.org/w/index.php?oldid=426852) |
+| `unsu` | 운수 좋은 날 | 현진건 (1900–1943) | 1924 | 4 | 10,188자 | [판 468924](https://ko.wikisource.org/w/index.php?oldid=468924) |
+
+수수리드가 처음 켤 때 서재에 넣는 두 편입니다. 장 TXT · `info.json` · 표지가 앱에 든 것과 바이트까지 같고, 그래서 zip 도 같습니다. 앱은 장 TXT 의 sha256 으로 책을 가리므로, 한 글자라도 다르면 같은 작품이 다른 책으로 들어가고 읽던 자리가 이어지지 않습니다. **이 저장소에서는 읽고 고치지 않았습니다.**
 
 본문의 글자 수는 빈칸을 넣어 센 것입니다. 장편의 하위 문서마다 고정한 판 번호와 md5 는 [docs/corrections.md](docs/corrections.md) 에 있습니다.
 
@@ -76,11 +85,24 @@ DESIGN.md          페이지의 디자인 — 색 · 글꼴 · 배치의 정본
 
 **장편의 장은 원문의 단위 그대로입니다.** 「태평천하」의 장 제목은 위키문헌 문서에 있는 제목이고, 「상록수」는 그 판에 제목이 없어 「제1장」 … 으로, 「무정」은 신문 연재 126회를 「제1회」 … 로 두었습니다.
 
+### 앱에 포함된 두 편
+
+본문은 위 표의 위키문헌 판에서 왔습니다. 그 판에 한 일은 다음이 전부입니다.
+
+1. 위키문헌의 머리말 · 라이선스 틀과 「바깥 고리」 절, 장면 구분 표시를 뺐습니다.
+2. 줄 끝 공백을 정리했습니다.
+
+글자는 고치지 않았습니다. 단편과 달리 문단 안의 줄바꿈도 잇지 않고 그대로 두었습니다(「운수 좋은 날」 한 곳). 따옴표는 그 판에서 이미 굽은 것이었습니다. 고치지 않고 둔 흠은 [docs/sources.md](docs/sources.md) 에 적었습니다.
+
+**장 제목은 원문에 없습니다.** 앱에 넣을 때 붙인 것입니다. 「운수 좋은 날」은 원문의 장면 구분대로, 「메밀꽃 필 무렵」은 이야기가 바뀌는 자리에서 나눴습니다.
+
+본문을 고치려면 앱의 샘플(앱 저장소의 `tool/samples/<id>/`)을 함께 고치고, `WORKS` 표의 `bundled` 에 적힌 sha256 을 바꿔야 합니다.
+
 자세한 것은 [docs/sources.md](docs/sources.md) 에 있습니다.
 
 ## 권리
 
-- 여섯 작가는 모두 사망한 지 70년이 넘었고, 대한민국 저작권법이 정한 저작재산권 보호기간이 끝났습니다. 근거는 [docs/sources.md](docs/sources.md) 에 있습니다.
+- 일곱 작가는 모두 사망한 지 70년이 넘었고, 대한민국 저작권법이 정한 저작재산권 보호기간이 끝났습니다. 근거는 [docs/sources.md](docs/sources.md) 에 있습니다.
 - 위키문헌의 본문이 어느 판본을 옮긴 것인지는 문서에 적혀 있지 않습니다. 「무정」의 판에는 엮은이의 주와 판본을 견준 괄호가 섞여 있었습니다 — 주는 빼고, 괄호는 가렸습니다.
 - 다른 나라의 보호기간은 여기서 따지지 않았습니다. 대한민국 밖에서 쓰려면 그 나라의 법을 확인해야 합니다.
 - **이 저장소가 더한 것** — 도구(`tools/`), 장을 나눈 자리와 단편의 장 제목, `info.json` 의 소개 글, 문서(`docs/`)는 [MIT 라이선스](LICENSE)입니다. 본문은 보호기간이 끝난 공유 저작물이라 이 라이선스의 대상이 아닙니다.
@@ -101,7 +123,7 @@ python -I -X utf8 tools/novel.py pin <색인 문서>    # 장편을 더할 때 �
 ```
 
 - `fetch` 는 받은 위키텍스트의 md5 가 도구에 적힌 값과 다르면 멈춥니다. 이미 받아 둔 것은 다시 받지 않습니다.
-- `build` 는 장을 이어 붙인 것이 본문과 다르거나, 고칠 곳이 꼭 한 번 나오지 않거나, 따옴표가 닫히지 않으면 멈춥니다.
+- `build` 는 장을 이어 붙인 것이 본문과 다르거나, 고칠 곳이 꼭 한 번 나오지 않거나, 따옴표가 닫히지 않으면 멈춥니다. 앱에 포함된 두 편은 만든 장의 sha256 이 `WORKS` 표의 `bundled` 와 다르면 멈춥니다.
 - `release` 는 같은 입력에 같은 바이트를 만듭니다. 표지가 없는 작품이 있으면 멈춥니다.
 - 작품 · 장을 나누는 자리 · 고친 곳은 모두 `tools/novel.py` 의 `WORKS` 표에 있습니다. 표를 고치고 `build` 를 다시 돌리면 `works/` 와 `docs/corrections.md` 가 함께 바뀝니다.
 
@@ -134,7 +156,8 @@ python -I -X utf8 tools/novel.py pin <색인 문서>    # 장편을 더할 때 �
       "zip": "bombom.zip",
       "bytes": 158377,
       "sha256": "4c2733a2…",
-      "source": "https://ko.wikisource.org/w/index.php?oldid=458652"
+      "source": "https://ko.wikisource.org/w/index.php?oldid=458652",
+      "bundled": false
     }
   ]
 }
@@ -144,7 +167,7 @@ python -I -X utf8 tools/novel.py pin <색인 문서>    # 장편을 더할 때 �
 - `chapters` · `chars` · `bytes` 는 받기 전에 분량을 보여 주기 위한 것입니다. `chars` 는 위 표와 같은 수입니다.
 - `sha256` 은 받은 zip 을 검증하는 값이자, 작품이 바뀌었는지 가리는 판입니다. zip 은 같은 입력에 같은 바이트이므로 본문이 그대로면 릴리스를 다시 해도 값이 같습니다.
 - `source` 는 본문의 출처입니다 — 단편은 고정한 위키문헌 판, 장편은 색인 문서.
-- 앱에 함께 배포되는 두 편은 여기 없습니다. 앱이 내장 목록과 합칩니다.
+- `bundled` 는 앱에 함께 배포되는 작품인지입니다. `true` 인 두 편은 zip 이 앱에 든 것과 같습니다. 목록을 그리는 쪽은 이 값으로 처음부터 서재에 있는 작품을 가릴 수 있습니다.
 
 ### 작품 소개 페이지
 
@@ -154,6 +177,7 @@ python -I -X utf8 tools/novel.py pin <색인 문서>    # 장편을 더할 때 �
 - 페이지의 글은 `tools/site/template.html` 에 있습니다. 작품의 소개 글은 `WORKS` 표의 것이라, 고치면 릴리스를 다시 내야 페이지에 나옵니다.
 - 색 · 글꼴 · 배치는 [DESIGN.md](DESIGN.md) 를 먼저 고치고 `tools/site/style.css` 에 옮깁니다.
 - 작품의 발표 연도는 `index.json` 에 없어 `WORKS` 표의 `year` 에서 가져옵니다.
+- `index.json` 의 `bundled` 가 `true` 인 작품은 단편 · 장편과 따로 「앱에 포함된 작품」 구역에 놓습니다. 릴리스에 그런 작품이 없으면 그 구역은 만들지 않습니다.
 - 페이지는 설명서 저장소(`oranke/susuread-manual`)의 `public/novel/` 에 넣어 위 주소로 게시합니다. 이 단계는 저장소의 Actions 비밀값 `MANUAL_TOKEN` 이 있을 때만 돕니다. 같은 페이지가 GitHub Pages(<https://oranke.github.io/susuread-novel/>)에도 올라가며, 대표 주소는 설명서 사이트 쪽입니다.
 - 공유용 그림 `tools/site/og.jpg` 는 손으로 만든 것입니다. 거기 나온 표지(단편 넷)를 바꾸면 함께 바꿔야 합니다.
 
@@ -161,10 +185,11 @@ python -I -X utf8 tools/novel.py pin <색인 문서>    # 장편을 더할 때 �
 
 ## English summary
 
-Sample works for **SusuRead** (수수리드), an audiobook-style reader app: Korean fiction from the 1910s–1930s whose copyright term has expired in the Republic of Korea — four short stories and three novels.
+Sample works for **SusuRead** (수수리드), an audiobook-style reader app: Korean fiction from the 1910s–1930s whose copyright term has expired in the Republic of Korea — six short stories and three novels.
 
 - The text comes from Korean Wikisource, pinned by revision id (see the tables above and [docs/corrections.md](docs/corrections.md)).
 - Each work is split into chapter files (`works/<id>/NN. title.txt`, UTF-8, LF) with an `info.json`. For the short stories the chapter titles are ours, not the authors'. For the novels the chapters follow the source (subpages or serial instalments).
-- The short stories were proofread; every character changed from the Wikisource revision is listed in [docs/corrections.md](docs/corrections.md). **The novels were not proofread end to end by a human** — only rule-based clean-up and machine-detected fixes were applied, and transcription errors may remain. The Wikisource text of *Mujeong* is a transcription of a collated edition with 200 non-hanja parentheticals (corrections of the base text, passages missing from it, variant wordings, glosses); each was read and 177 were resolved into the running text by editorial judgement — without consulting the original editions — and every one is listed in [docs/corrections.md](docs/corrections.md).
+- Four of the short stories were proofread; every character changed from the Wikisource revision is listed in [docs/corrections.md](docs/corrections.md). **The novels were not proofread end to end by a human** — only rule-based clean-up and machine-detected fixes were applied, and transcription errors may remain. The Wikisource text of *Mujeong* is a transcription of a collated edition with 200 non-hanja parentheticals (corrections of the base text, passages missing from it, variant wordings, glosses); each was read and 177 were resolved into the running text by editorial judgement — without consulting the original editions — and every one is listed in [docs/corrections.md](docs/corrections.md).
+- Two of the short stories (`memil`, `unsu`) are the ones bundled with the app. Their files are kept byte-identical to the app's copies so that a reader who deleted them can get the same books back; for that reason they were **not proofread here**, and the build stops if a chapter's sha256 differs from the app's.
 - The copyright statement covers the Republic of Korea only. Other jurisdictions were not assessed. No legal advice was sought.
 - What this repository adds — the tool, the chapter division and the short stories' chapter titles, the blurbs in `info.json`, and the docs — is under the [MIT License](LICENSE). The texts themselves are in the public domain and not covered by it. The covers are AI-generated images; whether any rights subsist in them, or what the generating service's terms allow, was not assessed.

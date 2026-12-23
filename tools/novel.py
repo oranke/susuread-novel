@@ -10,15 +10,18 @@
 
 작품 · 발표 연도(`year` — 페이지에만 쓴다) · 판 번호 · 장을 끊는 자리 · 고친 곳은 모두 아래 `WORKS` 표에 있다. 표를 고치면 `build` 를 다시 돌린다.
 
-작품은 두 갈래다.
+작품은 세 갈래다.
   · 단편 — 위키문헌 문서 하나(`page` · `rev` · `md5`). 사람이 읽고 흠을 고쳤다. 장은 이 저장소가 나누고 제목을 붙였다
+  · 앱에 든 두 편(`bundled`) — 단편과 같은 길로 만들되 **글자를 고치지 않는다.** 수수리드가 처음 켤 때 서재에 넣는 본문과
+    바이트까지 같아야 한다(앱은 장 TXT 의 sha256 으로 책을 가린다). 문단 안의 줄바꿈도 잇지 않고 그대로 둔다.
+    `build` 는 만든 장의 sha256 이 표의 값과 다르면 멈춘다. 서재에서 지운 사람이 다시 받는 길이다
   · 장편 — 하위 문서 여럿(`pages`). **읽어서 교정하지 않았다** — 규칙으로 고치고 기계가 찾은 것만 적는다.
     장은 원문의 단위 그대로다(하위 문서 하나 또는 연재 한 회). 하는 일은 `build — 장편` 절의 머리 주석에 있다
 
 단편의 본문에 하는 일 (`build`):
   1. 머리말 틀 · `{{위키백과}}` · `</div>` · 라이선스 절 · 장면 구분 줄(`<center>🙝🙟</center>`)을 뺀다
   2. 줄 끝 공백을 뺀다
-  3. 문단 안의 줄바꿈 하나는 빈칸 하나로 잇는다 (MediaWiki 가 그리는 대로)
+  3. 문단 안의 줄바꿈 하나는 빈칸 하나로 잇는다 (MediaWiki 가 그리는 대로) — 앱에 든 두 편은 줄바꿈 그대로
   4. 빈 줄 여럿은 하나로
   5. 옮겨 적으며 생긴 흠을 고친다 — `fixes` 표가 전부다. 표의 「앞」은 본문에 꼭 한 번 나와야 한다
   6. 곧은 따옴표를 굽은 따옴표로 — 문단마다 차례로 여닫는다. 짝이 안 맞으면 멈춘다
@@ -495,6 +498,65 @@ WORKS = [
             ('기고, 길가에 굶었다는(굶어 떠는) 거지들을 볼 ', '기고, 길가에 굶어 떠는 거지들을 볼 ', '앞말을 괄호의 글로 바꿈'),
         ],
     },
+    # ── 앱에 든 두 편 — 수수리드가 처음 켤 때 서재에 넣는 것과 같은 본문 ─────────────────
+    # `bundled` 는 앱에 든 장 TXT 의 sha256 이다(장 차례). 앱은 이 값으로 책을 가린다 — 한 글자라도 다르면 같은 작품이
+    # 다른 책으로 들어간다. 그래서 `fixes` 를 비워 두고, build 가 만든 장이 이 값과 다르면 멈춘다.
+    # 본문을 고치려면 앱의 `tool/samples/<id>/` 를 함께 고치고 이 값을 바꾼다.
+    {
+        'id': 'memil',
+        'year': '1936',
+        'page': '메밀꽃 필 무렵',
+        'rev': 426852,
+        'md5': 'de531503731d8af3d60ea0b63c58fff5',
+        'info': {
+            'title': '메밀꽃 필 무렵',
+            'author': '이효석',
+            'genre': ['단편', '근대 소설', '서정 소설'],
+            'description': '메밀꽃 핀 달밤, 봉평 장을 떠난 장돌뱅이 허 생원이 젊은 동이와 함께 걷는 팔십 리 밤길.',
+            'cover': 'cover.webp',
+        },
+        'chapters': [
+            ('봉평 장', '여름장이란 애시당초에 글러서,'),
+            ('나귀', '“생원 당나귀가 바를 끊구 야단이에요.”'),
+            ('메밀꽃 핀 달밤', '드팀전 장돌림을 시작한 지 이십 년이나 되어도'),
+            ('개울을 건너며', '산길을 벗어나니 큰길로 틔어졌다.'),
+        ],
+        'fixes': [],
+        'bundled': [
+            '3a2070b5173bde5e65cafc888f5af6c1d2ee3e65f7c19a8a2be6744870493305',
+            'c381377f127ed2fd8ff0a8c27aa4ac09ccb1b95a71aff14ae634dbaeb241465a',
+            '3f7dcff478f205d7ecc7e012d0b94aca3b2673b5cf98b4b30bcb0cd34accb325',
+            '6efaef59e5352ef1f1a92d6dfd53c34653385a3669f6923a1a55efa2c69dbfbf',
+        ],
+    },
+    {
+        'id': 'unsu',
+        'year': '1924',
+        'page': '운수 좋은 날',
+        'rev': 468924,
+        'md5': 'c0730012cca1cfc8a0dfd349b1a9f721',
+        'info': {
+            'title': '운수 좋은 날',
+            'author': '현진건',
+            'genre': ['단편', '근대 소설', '사실주의'],
+            'description': '비 오는 날 인력거꾼 김첨지에게 찾아온 이상한 행운.',
+            'cover': 'cover.webp',
+        },
+        # 원문의 장면 구분(🙝🙟) 그대로 — 맨 앞의 것은 글머리라 장을 가르지 않는다
+        'chapters': [
+            ('비 오는 아침', '새침하게 흐린 품이 눈이 올 듯하더니'),
+            ('남대문 정거장', '“남대문 정거장까지 말씀입니까.”하고'),
+            ('선술집', '저놈의 인력거군이 저렇게 술이 취해가지고'),
+            ('설렁탕', '김 첨지는 취중에도 설렁탕을 사가지고'),
+        ],
+        'fixes': [],
+        'bundled': [
+            '65a8d556ab1f43df90f66a712cb8319183211421662b0cc1bb6d979cd4d23a16',
+            'f11ac1e0a5a53bd5ba804d75d906f85b6296f260bf007cc265ee8075def868bb',
+            'fab9a1dccc6fbc8331ea17f70be2c074b9e8ca54f93e1ff9b75e2e9ccf29efae',
+            'ac10a782843c2a4cccdb06b3c98085ee54769e5484bde95b0df1b776228ac94b',
+        ],
+    },
 ]
 
 
@@ -599,18 +661,19 @@ def cmd_pin(a: argparse.Namespace) -> None:
 
 # ── build ────────────────────────────────────────────────────────────────────
 
-def body_paragraphs(wikitext: str) -> tuple[list[str], list[int]]:
-    """(문단들, 장면 구분 바로 뒤에 오는 문단의 번호들)"""
+def body_paragraphs(wikitext: str, joiner: str = ' ') -> tuple[list[str], list[int]]:
+    """(문단들, 장면 구분 바로 뒤에 오는 문단의 번호들). 문단 안의 줄바꿈은 `joiner` 로 잇는다."""
     text = wikitext.replace('\r\n', '\n')
     m = re.match(r'\{\{머리말.*?\n\}\}\n', text, re.S)
     if not m:
         sys.exit('머리말 틀을 찾지 못했다')
     text = text[m.end():]
     text = re.sub(r'^\{\{위키백과\|[^}]*\}\}\n', '', text, flags=re.M)
-    cut = text.find('== 라이선스 ==')
-    if cut < 0:
+    # 본문은 「바깥 고리」 · 「라이선스」 절 앞까지다 — 제목 줄의 `=` 수와 빈칸은 문서마다 다르다
+    tail = re.search(r'^=+ *(?:바깥 고리|라이선스) *=+[ \t]*$', text, re.M)
+    if not tail or '라이선스' not in text[tail.start():]:
         sys.exit('라이선스 절을 찾지 못했다')
-    text = text[:cut].replace('</div>', '')
+    text = text[:tail.start()].replace('</div>', '')
     paras, cur, dividers = [], [], []
     for line in text.split('\n'):
         line = line.strip()
@@ -621,10 +684,10 @@ def body_paragraphs(wikitext: str) -> tuple[list[str], list[int]]:
         elif line:
             cur.append(line)
         elif cur:
-            paras.append(' '.join(cur))
+            paras.append(joiner.join(cur))
             cur = []
     if cur:
-        paras.append(' '.join(cur))
+        paras.append(joiner.join(cur))
     for p in paras:
         if re.search(r'\{\{|\}\}|\[\[|\]\]|<[a-zA-Z/]|\'\'', p):
             sys.exit(f'위키 문법이 남았다: {p[:60]}')
@@ -1005,7 +1068,8 @@ def cmd_build(_: argparse.Namespace) -> None:
         raw = src_path(w).read_bytes()
         if hashlib.md5(raw).hexdigest() != w['md5']:
             sys.exit(f'{w["id"]}: 받아 둔 위키텍스트의 md5 가 표와 다르다')
-        paras, dividers = body_paragraphs(raw.decode('utf-8'))
+        # 앱에 든 두 편은 문단 안의 줄바꿈을 그대로 둔다 — 앱의 본문이 그렇다(「운수 좋은 날」 한 곳)
+        paras, dividers = body_paragraphs(raw.decode('utf-8'), '\n' if 'bundled' in w else ' ')
         before = sum(len(p) for p in paras)
         fixed = apply_fixes(paras, w['fixes'])
         curled = curl_quotes(paras)
@@ -1023,7 +1087,7 @@ def cmd_build(_: argparse.Namespace) -> None:
 
         def where(i: int) -> str:
             c = max(k for k, a in enumerate(starts) if a <= i)
-            return f'{names[c]}:{2 * (i - starts[c]) + 1}'
+            return f'{names[c]}:{1 + sum(p.count(chr(10)) + 2 for p in paras[starts[c]:i])}'
 
         out = WORKS_DIR / w['id']
         out.mkdir(parents=True, exist_ok=True)
@@ -1038,6 +1102,15 @@ def cmd_build(_: argparse.Namespace) -> None:
             f'- 원문: 위키문헌 「{w["page"]}」 판 {w["rev"]} — 위키텍스트 {len(raw):,} B · md5 `{w["md5"]}`',
             f'- 본문: 문단 {len(paras)} · {total:,}자 (고치기 전 {before:,}자)',
             '- 장 나눔: ' + ('원문의 장면 구분(🙝🙟) 그대로' if dividers else '원문에 장면 구분이 없다 — 이야기가 바뀌는 곳에서 끊었다'),
+        ]
+        if 'bundled' in w:
+            kept = sum(p.count('\n') for p in paras)
+            report += [
+                '- **수수리드 앱에 든 본문과 같다** — 장마다 sha256 이 앱의 것과 같은지 도구가 확인한다. 그래서 읽어서 고치지 않았다',
+                (f'- 문단 안의 줄바꿈 {kept}곳은 잇지 않고 그대로 두었다 — 앱의 본문이 그렇다' if kept
+                 else '- 문단 안의 줄바꿈은 없다'),
+            ]
+        report += [
             '',
             '| 장 | 문단 | 글자 | 바이트 |',
             '|---|---:|---:|---:|',
@@ -1046,6 +1119,8 @@ def cmd_build(_: argparse.Namespace) -> None:
         for n, a in enumerate(starts, 1):
             b = starts[n] if n < len(starts) else len(paras)
             data = ('\n\n'.join(paras[a:b]) + '\n').encode('utf-8')
+            if 'bundled' in w and hashlib.sha256(data).hexdigest() != w['bundled'][n - 1]:
+                sys.exit(f'{w["id"]} 「{names[n - 1]}」: 앱에 든 것과 다르다 — sha256 {hashlib.sha256(data).hexdigest()}')
             (out / names[n - 1]).write_bytes(data)
             joined.extend(paras[a:b])
             chars = sum(len(p) for p in paras[a:b])
@@ -1127,7 +1202,7 @@ def cmd_release(a: argparse.Namespace) -> None:
     zip 안의 한글 이름은 UTF-8 (Python 이 비 ASCII 이름에 0x800 플래그를 단다). 표지는 이미 압축된 WebP 라 저장만 한다.
 
     index.json 은 앱이 목록 화면을 그리는 데 필요한 것을 한 번에 준다 — 제목 · 작가 · 갈래 · 소개 · 장 수 · 글자 수 ·
-    썸네일 · zip 의 이름 · 바이트 · sha256 · 출처. 파일 이름은 index.json 과 같은 자리의 상대 이름이다(절대 URL 을 넣지 않는다 —
+    썸네일 · zip 의 이름 · 바이트 · sha256 · 출처 · 앱에 든 작품인지(`bundled`). 파일 이름은 index.json 과 같은 자리의 상대 이름이다(절대 URL 을 넣지 않는다 —
     `releases/latest/download/` 와 고정 태그에서 같은 index 를 쓴다). sha256 은 받은 것을 검증하고, 바뀐 작품을 가리는 「판」이다.
     """
     DIST.mkdir(exist_ok=True)
@@ -1170,6 +1245,7 @@ def cmd_release(a: argparse.Namespace) -> None:
             'bytes': len(data),
             'sha256': digest,
             'source': source_url(w),
+            'bundled': 'bundled' in w,
         })
         print(f'dist/{out.name}  {len(files)} 파일  {len(data)} B  sha256 {digest}'
               + (f'  · {thumb.name} {thumb.stat().st_size} B' if thumb else ''))
@@ -1209,6 +1285,9 @@ def cmd_site(_: argparse.Namespace) -> None:
     작품 목록은 works/ 가 아니라 **릴리스의 index.json** 에서 온다 — 페이지가 말하는 장 수 · 용량이 내려받는 zip 과 같아야 한다.
     Actions(`.github/workflows/pages.yml`)는 최신 릴리스의 index.json · 썸네일을 dist/ 에 받아 이것을 돌린다.
     발표 연도와 교정 여부는 index.json 에 없어 WORKS 에서 온다. 문구는 template.html · 디자인은 DESIGN.md.
+
+    앱에 든 작품(index.json 의 `bundled`)은 단편 · 장편과 따로 한 구역에 놓는다. 릴리스에 그런 작품이 없으면
+    template.html 의 `<!--bundled-->` … `<!--/bundled-->` 사이를 통째로 뺀다.
     """
     index_file = DIST / 'index.json'
     if not index_file.exists():
@@ -1223,10 +1302,11 @@ def cmd_site(_: argparse.Namespace) -> None:
 
     shutil.rmtree(SITE, ignore_errors=True)
     SITE.mkdir()
-    short, long = [], []
+    short, long, bundled = [], [], []
     for work in index['works']:
         w = table[work['id']]
-        (long if 'pages' in w else short).append(work_card(work, w))
+        group = bundled if work.get('bundled') else long if 'pages' in w else short
+        group.append(work_card(work, w))
         shutil.copyfile(DIST / work['thumb'], SITE / work['thumb'])
     for name in ('icon.svg', 'og.jpg'):
         shutil.copyfile(SITE_SRC / name, SITE / name)
@@ -1241,12 +1321,19 @@ def cmd_site(_: argparse.Namespace) -> None:
         'SITE': SITE_URL,
     }
     template = (SITE_SRC / 'template.html').read_text('utf-8')
+    block = re.compile(r'^[ \t]*<!--bundled-->\n(.*?)^[ \t]*<!--/bundled-->\n', re.S | re.M)
+    if not block.search(template):
+        sys.exit('template.html 에 <!--bundled--> … <!--/bundled--> 가 없다')
+    template = block.sub(lambda m: m[1] if bundled else '', template)
+    if bundled:
+        values['BUNDLED'] = '\n'.join(bundled)
     missing = values.keys() ^ set(re.findall(r'@@(\w+)@@', template))
     if missing:
         sys.exit(f'template.html 의 자리와 채울 값이 맞지 않는다: {", ".join(sorted(missing))}')
     page = re.sub(r'@@(\w+)@@', lambda m: values[m[1]], template)
     (SITE / 'index.html').write_bytes(page.encode('utf-8'))
-    print(f'_site/index.html  작품 {n} (단편 {len(short)} · 장편 {len(long)})  {len(page.encode("utf-8"))} B')
+    print(f'_site/index.html  작품 {n} (단편 {len(short)} · 장편 {len(long)} · 앱에 든 것 {len(bundled)})'
+          f'  {len(page.encode("utf-8"))} B')
 
 
 def main() -> None:
